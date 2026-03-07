@@ -12,4 +12,3 @@ langchain4j:
     chat-model:
       base-url: http://localhost:11434
       model-name: qwen3-vl:4b
-

@@ -65,8 +65,20 @@
             <artifactId>langchain4j</artifactId>
             <version>1.1.0</version>
         </dependency>
+<!--        rag-->
+        <!--        rag-->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-embeddings</artifactId>
+            <version>1.0.1-beta6</version>
+        </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-embeddings-bge-small-zh-v15-q</artifactId>
+            <version>1.0.1-beta6</version>
+        </dependency>
 
-<!--        mybatis-->
+        <!--        mybatis-->
         <dependency>
             <groupId>org.mybatis.spring.boot</groupId>
             <artifactId>mybatis-spring-boot-starter</artifactId>

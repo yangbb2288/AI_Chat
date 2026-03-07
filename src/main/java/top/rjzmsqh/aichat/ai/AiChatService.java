@@ -1,0 +1,15 @@
+package top.rjzmsqh.aichat.ai;
+
+import dev.langchain4j.service.MemoryId;
+import dev.langchain4j.service.SystemMessage;
+import dev.langchain4j.service.UserMessage;
+import jdk.javadoc.doclet.Reporter;
+
+import java.util.List;
+
+public interface AiChatService {
+
+    @SystemMessage(fromResource = "system-prompt.txt")
+    String chat(@MemoryId Integer userId,@UserMessage String message);
+
+}

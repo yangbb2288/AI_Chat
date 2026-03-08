@@ -22,7 +22,7 @@ import java.util.List;
 @Slf4j
 public class RagConfig {
 
-    private final EmbeddingModel embeddingModel=new BgeSmallZhV15QuantizedEmbeddingModel();
+    private final EmbeddingModel embeddingModel=new BgeSmallZhV15QuantizedEmbeddingModel();//ollama自带文件转化向量模型
 
     @Autowired
     private EmbeddingStore<TextSegment> embeddingStore;

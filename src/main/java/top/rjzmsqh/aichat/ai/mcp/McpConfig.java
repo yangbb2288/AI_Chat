@@ -52,7 +52,7 @@ public class McpConfig {
             McpClient mcpClient = new DefaultMcpClient.Builder()
                     .transport(transport)
                     .build();
-
+            log.info("MCP server started");
             return McpToolProvider.builder()
                     .mcpClients(mcpClient)
                     .build();

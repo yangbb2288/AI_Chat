@@ -3,6 +3,7 @@ package top.rjzmsqh.aichat.ai;
 import dev.langchain4j.memory.ChatMemory;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.spring.AiService;
@@ -23,12 +24,16 @@ public class AiChatServiceFactory {
     private ContentRetriever contentRetriever;
 
     @Autowired
+    private StreamingChatModel streamingChatModel;
+
+    @Autowired
     private ToolProvider toolProvider;
 
     @Bean
     public AiChatService aiChatService() {
         return AiServices.builder(AiChatService.class)
                 .chatModel(chatModel)
+                .streamingChatModel(streamingChatModel)// 流式模型
                 .chatMemoryProvider(userId -> MessageWindowChatMemory
                         .builder()
                         .id(userId)
@@ -37,7 +42,7 @@ public class AiChatServiceFactory {
                         .build()
                 )
                 .contentRetriever(contentRetriever)
-                .toolProvider(toolProvider)
+                .toolProvider(toolProvider)// mcp工具
                 .build();
     }
 }

@@ -30,6 +30,8 @@ public class MysqlChatMemoryStore implements ChatMemoryStore {
 
     private final Map<Object, List<ChatMessage>> inMemoryCache = new ConcurrentHashMap<>();
 
+    private final Map<Object, List<Message>> messageCache = new ConcurrentHashMap<>();
+
 
     @Override
     public List<ChatMessage> getMessages(Object userId) {
@@ -38,15 +40,18 @@ public class MysqlChatMemoryStore implements ChatMemoryStore {
                 return inMemoryCache.get(userId);
             }else {
                 List<Message> messages = chatMessageMapper.findByUserId((Integer) userId);
+                if(messages==null||messages.isEmpty()){
+                    messageCache.put(userId, new ArrayList<>());
+                    return new ArrayList<>();
+                }
+                messageCache.put(userId, messages);
                 List<ChatMessage> chatMessages = new ArrayList<>();
                 for (Message message : messages) {
                     if(message.getMessageType()==null)message.setMessageType("SYSTEM");
                     ChatMessage chatMessage = convertToChatMessage(message);
                     chatMessages.add(chatMessage);
                 }
-                if(!chatMessages.isEmpty()){
-                    inMemoryCache.put(userId,chatMessages);
-                }
+                inMemoryCache.put(userId, chatMessages);
                 return chatMessages;
             }
         }catch (Exception e){
@@ -69,8 +74,11 @@ public class MysqlChatMemoryStore implements ChatMemoryStore {
                     .messageType(getMessageType(messages.get(messages.size() - 1)))
                     .createTime(LocalDateTime.now())
                     .build();
-            if(!message.getMessageType().equals("SYSTEM")&&message.getMessage()!=null)messageBuffer.addMessage(message);
-            log.info("Saved new message to buffer for userId: {},message:{}", userId, message);
+            if(!message.getMessageType().equals("SYSTEM")&&message.getMessage()!=null){
+                messageCache.getOrDefault(userId, new ArrayList<>()).add(message);
+                messageBuffer.addMessage(message);
+            }
+            log.info("Saved new message to buffer for userId: {}", userId);
         }catch (Exception e){
             log.error("更新会话失败:{}",e.getMessage());
         }
@@ -80,9 +88,19 @@ public class MysqlChatMemoryStore implements ChatMemoryStore {
     public void deleteMessages(Object userId) {
         try{
             inMemoryCache.remove(userId);
+            messageCache.remove(userId);
             chatMessageMapper.deleteByUserId((Integer) userId);
         }catch (Exception e){
             log.error("删除会话失败:{}",e.getMessage());
+        }
+    }
+
+    public List<Message> getMessageByUserId(Integer userId){
+        if(messageCache.containsKey(userId)){
+            //返回用户信息列表
+            return messageCache.get(userId);
+        }else{
+            throw new RuntimeException("用户不存在");
         }
     }
     private String extractText(ChatMessage message) {

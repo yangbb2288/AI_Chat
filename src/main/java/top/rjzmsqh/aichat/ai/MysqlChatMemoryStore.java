@@ -69,8 +69,8 @@ public class MysqlChatMemoryStore implements ChatMemoryStore {
                     .messageType(getMessageType(messages.get(messages.size() - 1)))
                     .createTime(LocalDateTime.now())
                     .build();
-            if(!message.getMessageType().equals("SYSTEM"))messageBuffer.addMessage(message);
-            log.info("Saved {} new messages to buffer for userId: {}", messages.size(), userId);
+            if(!message.getMessageType().equals("SYSTEM")&&message.getMessage()!=null)messageBuffer.addMessage(message);
+            log.info("Saved new message to buffer for userId: {},message:{}", userId, message);
         }catch (Exception e){
             log.error("更新会话失败:{}",e.getMessage());
         }
@@ -108,10 +108,9 @@ public class MysqlChatMemoryStore implements ChatMemoryStore {
             return "USER";
         } else if (message instanceof AiMessage) {
             return "AI";
-        } else if (message instanceof SystemMessage) {
+        } else{
             return "SYSTEM";
         }
-        return "OTHER";
     }
 }
 

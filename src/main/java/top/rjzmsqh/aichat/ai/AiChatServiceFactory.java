@@ -6,6 +6,7 @@ import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.spring.AiService;
+import dev.langchain4j.service.tool.ToolProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,6 +22,9 @@ public class AiChatServiceFactory {
     @Autowired
     private ContentRetriever contentRetriever;
 
+    @Autowired
+    private ToolProvider toolProvider;
+
     @Bean
     public AiChatService aiChatService() {
         return AiServices.builder(AiChatService.class)
@@ -33,6 +37,7 @@ public class AiChatServiceFactory {
                         .build()
                 )
                 .contentRetriever(contentRetriever)
+                .toolProvider(toolProvider)
                 .build();
     }
 }
